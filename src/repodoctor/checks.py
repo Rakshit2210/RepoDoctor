@@ -29,6 +29,20 @@ def run_checks(repository: Path) -> list[CheckResult]:
         if item.is_dir()
     }
 
+    has_tests = any(
+        file.is_file()
+        and file.suffix.lower() in {
+            ".py", ".js", ".ts", ".jsx", ".tsx",
+            ".java", ".go", ".rs", ".cpp", ".cs",
+            ".rb", ".php",
+        }
+        for directory in repository.iterdir()
+        if directory.is_dir()
+        and directory.name.lower() in {
+            "tests", "test", "__tests__", "spec"
+        }
+        for file in directory.rglob("*")
+    )
     workflows = repository / ".github" / "workflows"
 
     has_workflows = workflows.is_dir() and any(
@@ -56,9 +70,7 @@ def run_checks(repository: Path) -> list[CheckResult]:
         ),
         CheckResult(
             name="Automated tests",
-            passed=bool(
-                directories & {"tests", "test", "__tests__", "spec"}
-            ),
+            passed=has_tests,
             weight=20,
             suggestion="Add automated tests to verify project functionality.",
         ),
