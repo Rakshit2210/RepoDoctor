@@ -1,0 +1,98 @@
+"""Repository health checks."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """Result of an individual health check."""
+
+    name: str
+    passed: bool
+    weight: int
+    suggestion: str
+
+
+def run_checks(repository: Path) -> list[CheckResult]:
+    """Run all repository health checks."""
+
+    files = {
+        item.name.lower()
+        for item in repository.iterdir()
+        if item.is_file()
+    }
+
+    directories = {
+        item.name.lower()
+        for item in repository.iterdir()
+        if item.is_dir()
+    }
+
+    workflows = repository / ".github" / "workflows"
+
+    has_workflows = workflows.is_dir() and any(
+        file.is_file()
+        and file.suffix.lower() in {".yml", ".yaml"}
+        for file in workflows.iterdir()
+    )
+
+    return [
+        CheckResult(
+            name="README",
+            passed=bool(
+                files & {"readme.md", "readme.rst", "readme.txt", "readme"}
+            ),
+            weight=20,
+            suggestion="Add a README explaining the project and its usage.",
+        ),
+        CheckResult(
+            name="License",
+            passed=bool(
+                files & {"license", "license.md", "license.txt", "copying"}
+            ),
+            weight=20,
+            suggestion="Add an appropriate open-source license.",
+        ),
+        CheckResult(
+            name="Automated tests",
+            passed=bool(
+                directories & {"tests", "test", "__tests__", "spec"}
+            ),
+            weight=20,
+            suggestion="Add automated tests to verify project functionality.",
+        ),
+        CheckResult(
+            name="CI/CD",
+            passed=has_workflows or bool(
+                files & {
+                    ".gitlab-ci.yml",
+                    "jenkinsfile",
+                    "azure-pipelines.yml",
+                    ".travis.yml",
+                }
+            ),
+            weight=15,
+            suggestion="Configure CI to automatically build and test the project.",
+        ),
+        CheckResult(
+            name="Documentation",
+            passed=bool(directories & {"docs", "documentation"}),
+            weight=10,
+            suggestion="Add a docs directory with detailed documentation.",
+        ),
+        CheckResult(
+            name="Contributing guidelines",
+            passed=bool(
+                files & {"contributing.md", "contributing.rst", "contributing"}
+            ),
+            weight=10,
+            suggestion="Add CONTRIBUTING.md to guide new contributors.",
+        ),
+        CheckResult(
+            name="Gitignore",
+            passed=".gitignore" in files,
+            weight=5,
+            suggestion="Add a .gitignore file to exclude unnecessary files.",
+        ),
+    ]
