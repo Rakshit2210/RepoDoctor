@@ -1,23 +1,158 @@
 # RepoDoctor
 
-An open-source command-line tool for analyzing
-and improving Git repository health.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Version](https://img.shields.io/badge/Version-0.1.0-orange)
+![Status](https://img.shields.io/badge/Status-Alpha-yellow)
 
-## Planned Features
+An open-source command-line tool that analyzes Git
+repositories, identifies missing development essentials,
+and provides actionable improvement suggestions.
 
-- Local Git repository scanning
-- Documentation detection
-- License detection
-- Test detection
-- CI/CD detection
-- Repository health scoring
+## Why RepoDoctor?
+
+Maintaining a repository involves more than writing code.
+Documentation, licensing, automated tests, and continuous
+integration are important parts of a maintainable project.
+
+RepoDoctor helps developers identify missing repository
+essentials through a simple, transparent health assessment.
+
+## Features
+
+- Local Git repository discovery
+- Seven repository health checks
+- Weighted health scoring from 0 to 100
 - Actionable improvement suggestions
-- JSON and Markdown reports
+- Rich terminal reports
+- JSON and Markdown exports
+- Read-only repository analysis
 
-## Status
+## Requirements
 
-Currently under development.
+- Python 3.10 or newer
+- Git installed and available in PATH
+
+## Installation from source
+
+Clone this repository, open its directory, and run:
+
+```bash
+python -m pip install .
+```
+
+## Usage
+
+Scan the current repository:
+
+```bash
+repodoctor scan .
+```
+
+Scan another repository:
+
+```bash
+repodoctor scan /path/to/repository
+```
+
+Display available commands:
+
+```bash
+repodoctor --help
+```
+
+Display the installed version:
+
+```bash
+repodoctor version
+```
+
+## Report exports
+
+Generate a JSON report:
+
+```bash
+repodoctor scan . --format json
+```
+
+Save a JSON report:
+
+```bash
+repodoctor scan . --format json --output report.json
+```
+
+Save a Markdown report:
+
+```bash
+repodoctor scan . --format markdown --output report.md
+```
+
+Existing report files are not overwritten.
+
+## Health scoring
+
+| Health Check | Weight |
+|---|---:|
+| README | 20 |
+| License | 20 |
+| Automated tests | 20 |
+| CI/CD | 15 |
+| Documentation | 10 |
+| Contributing guidelines | 10 |
+| Gitignore | 5 |
+| Total | 100 |
+
+See [Scoring methodology](docs/scoring.md) for details.
+
+## Architecture
+
+- `cli.py`: Command-line interface
+- `scanner.py`: Git repository discovery
+- `checks.py`: Repository health checks
+- `scoring.py`: Health score calculation
+- `reporters.py`: Terminal, JSON and Markdown reports
+
+## Development
+
+Install development dependencies:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Run the test suite:
+
+```bash
+python -m pytest -v
+```
+
+## Limitations
+
+RepoDoctor uses filesystem-based heuristics.
+
+It detects repository essentials but does not guarantee
+documentation quality, test correctness, CI success,
+software security, or license validity.
+
+Its health score is a project-specific indicator,
+not an industry certification.
+
+## Roadmap
+
+- Configurable health check weights
+- Additional language-specific checks
+- Monorepo support
+- Improved test detection
+- Plugin architecture
+- CI integration with configurable score thresholds
+
+## Contributing
+
+Contributions, bug reports and feature suggestions
+are welcome.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-MIT (planned)
+Distributed under the [MIT License](LICENSE).
