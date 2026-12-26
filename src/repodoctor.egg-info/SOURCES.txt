@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+src/repodoctor/__init__.py
+src/repodoctor/cli.py
+src/repodoctor.egg-info/PKG-INFO
+src/repodoctor.egg-info/SOURCES.txt
+src/repodoctor.egg-info/dependency_links.txt
+src/repodoctor.egg-info/top_level.txt
