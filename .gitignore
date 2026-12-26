@@ -10,3 +10,7 @@ dist/
 .env
 .env.*
 .vscode/
+
+# Generated health reports
+/report.json
+/report.md

@@ -1,13 +1,20 @@
 """RepoDoctor command-line interface."""
 
+from enum import Enum
+from pathlib import Path
+from typing import Optional
+
 import typer
 from rich.console import Console
-from rich.table import Table
 
 from repodoctor import __version__
 from repodoctor.scanner import find_repository
 from repodoctor.checks import run_checks
-from repodoctor.scoring import calculate_score, get_grade
+from repodoctor.reporters import (
+    generate_json,
+    generate_markdown,
+    render_terminal,
+)
 
 
 app = typer.Typer(
@@ -19,18 +26,71 @@ console = Console()
 error_console = Console(stderr=True)
 
 
+class OutputFormat(str, Enum):
+    terminal = "terminal"
+    json = "json"
+    markdown = "markdown"
+
+
 @app.callback()
 def main() -> None:
     """RepoDoctor command-line interface."""
 
 
 @app.command()
-def scan(path: str = typer.Argument(".")) -> None:
-    """Scan a repository for health issues."""
+def version() -> None:
+    """Display the installed RepoDoctor version."""
+
+    console.print(f"RepoDoctor v{__version__}")
+
+
+@app.command()
+def scan(
+    path: str = typer.Argument("."),
+    output_format: OutputFormat = typer.Option(
+        OutputFormat.terminal,
+        "--format",
+        "-f",
+        help="Choose the report format.",
+    ),
+    output: Optional[Path] = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="Save the report to a file.",
+    ),
+) -> None:
+    """Scan a Git repository for health issues."""
 
     try:
         repository = find_repository(path)
         results = run_checks(repository)
+
+        if output_format == OutputFormat.terminal:
+            if output is not None:
+                raise ValueError(
+                    "File export requires JSON or Markdown format."
+                )
+
+            render_terminal(repository, results, console)
+            return
+
+        if output_format == OutputFormat.json:
+            report = generate_json(repository, results)
+        else:
+            report = generate_markdown(repository, results)
+
+        if output is not None:
+            with output.open("x", encoding="utf-8") as file:
+                file.write(report)
+
+            console.print(
+                f"Report saved to: {output}",
+                style="green",
+                markup=False,
+            )
+        else:
+            typer.echo(report)
 
     except (ValueError, OSError) as error:
         error_console.print(
@@ -38,55 +98,8 @@ def scan(path: str = typer.Argument(".")) -> None:
             style="red",
             markup=False,
         )
+
         raise typer.Exit(code=1)
-
-    score = calculate_score(results)
-    grade = get_grade(score)
-
-    console.print(
-        f"\n[bold cyan]RepoDoctor v{__version__}[/bold cyan]"
-    )
-
-    console.print(f"Repository: {repository}", markup=False)
-
-    table = Table(title="Repository Health Report")
-
-    table.add_column("Health Check")
-    table.add_column("Status")
-    table.add_column("Points", justify="right")
-
-    for result in results:
-        status = (
-            "[green]PASS[/green]"
-            if result.passed
-            else "[red]FAIL[/red]"
-        )
-
-        points = result.weight if result.passed else 0
-
-        table.add_row(
-            result.name,
-            status,
-            f"{points}/{result.weight}",
-        )
-
-    console.print(table)
-
-    console.print(f"\n[bold]Health Score: {score}/100[/bold]")
-    console.print(f"Grade: {grade}")
-
-    failed_checks = [
-        result for result in results if not result.passed
-    ]
-
-    if failed_checks:
-        console.print("\n[bold yellow]Improvement Suggestions[/bold yellow]")
-
-        for result in failed_checks:
-            console.print(f"  - {result.suggestion}")
-
-    else:
-        console.print("\n[green]All health checks passed![/green]")
 
 
 if __name__ == "__main__":
