@@ -1,9 +1,10 @@
 # RepoDoctor
 
+![Tests](https://github.com/Rakshit2210/RepoDoctor/actions/workflows/tests.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Version](https://img.shields.io/badge/Version-0.1.0-orange)
-![Status](https://img.shields.io/badge/Status-Alpha-yellow)
+![License](https://img.shields.io/github/license/Rakshit2210/RepoDoctor)
+![GitHub stars](https://img.shields.io/github/stars/Rakshit2210/RepoDoctor)
+![GitHub issues](https://img.shields.io/github/issues/Rakshit2210/RepoDoctor)
 
 An open-source command-line tool that analyzes Git
 repositories, identifies missing development essentials,
