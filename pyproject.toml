@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -25,3 +25,28 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+license = "MIT"
+license-files = ["LICENSE"]
+
+authors = [
+    { name = "Rakshit Maheshwari" }
+]
+
+keywords = [
+    "git",
+    "repository",
+    "health",
+    "cli",
+    "developer-tools",
+    "open-source"
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Quality Assurance"
+]
