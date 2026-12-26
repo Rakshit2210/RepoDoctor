@@ -1,3 +1,5 @@
+[![PyPI](https://img.shields.io/pypi/v/repodoctor04)](https://pypi.org/project/repodoctor04/)
+
 # RepoDoctor
 
 ![Tests](https://github.com/Rakshit2210/RepoDoctor/actions/workflows/tests.yml/badge.svg)
@@ -33,6 +35,17 @@ essentials through a simple, transparent health assessment.
 
 - Python 3.10 or newer
 - Git installed and available in PATH
+## Installation
+
+```bash
+pip install repodoctor04
+```
+
+## Quick Start
+
+```bash
+repodoctor scan .
+```
 
 ## Installation from source
 

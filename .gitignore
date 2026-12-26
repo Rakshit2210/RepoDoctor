@@ -14,3 +14,5 @@ dist/
 # Generated health reports
 /report.json
 /report.md
+
+.release-test/
