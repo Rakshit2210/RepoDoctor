@@ -170,3 +170,28 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 ## License
 
 Distributed under the [MIT License](LICENSE).
+
+## Minimum Health Score
+
+Enforce repository health standards in CI/CD pipelines:
+
+```bash
+repodoctor scan . --min-score 80
+```
+
+## Custom Scoring
+
+Create a `.repodoctor.toml` file in your repository root:
+
+```toml
+[weights]
+readme = 15
+license = 15
+tests = 30
+ci = 25
+documentation = 5
+contributing = 5
+gitignore = 5
+```
+
+All weights must total 100.
