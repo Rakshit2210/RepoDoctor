@@ -5,6 +5,7 @@ import subprocess
 
 from typer.testing import CliRunner
 
+from repodoctor import __version__
 from repodoctor.cli import app
 
 
@@ -22,7 +23,7 @@ def test_version():
     result = runner.invoke(app, ["version"])
 
     assert result.exit_code == 0
-    assert "0.1.0" in result.output
+    assert __version__ in result.output
 
 
 def test_invalid_path(tmp_path):
@@ -88,3 +89,68 @@ def test_invalid_format():
     )
 
     assert result.exit_code != 0
+
+
+def test_min_score_pass(tmp_path):
+    subprocess.run(
+        ["git", "init", str(tmp_path)],
+        capture_output=True,
+        check=True,
+    )
+
+    result = runner.invoke(
+        app,
+        ["scan", str(tmp_path), "--min-score", "0"],
+    )
+
+    assert result.exit_code == 0
+
+
+def test_min_score_fail(tmp_path):
+    subprocess.run(
+        ["git", "init", str(tmp_path)],
+        capture_output=True,
+        check=True,
+    )
+
+    result = runner.invoke(
+        app,
+        ["scan", str(tmp_path), "--min-score", "80"],
+    )
+
+    assert result.exit_code == 2
+    assert "below the required minimum" in result.stderr
+
+
+def test_min_score_invalid():
+    result = runner.invoke(
+        app,
+        ["scan", ".", "--min-score", "101"],
+    )
+
+    assert result.exit_code == 2
+
+
+def test_min_score_json(tmp_path):
+    subprocess.run(
+        ["git", "init", str(tmp_path)],
+        capture_output=True,
+        check=True,
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(tmp_path),
+            "--format", "json",
+            "--min-score", "80",
+        ],
+    )
+
+    assert result.exit_code == 2
+
+    report = json.loads(result.stdout)
+
+    assert report["score"] == 0
+    assert "below the required minimum" in result.stderr

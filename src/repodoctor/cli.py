@@ -10,6 +10,7 @@ from rich.console import Console
 from repodoctor import __version__
 from repodoctor.scanner import find_repository
 from repodoctor.checks import run_checks
+from repodoctor.scoring import calculate_score
 from repodoctor.reporters import (
     generate_json,
     generate_markdown,
@@ -44,6 +45,23 @@ def version() -> None:
     console.print(f"RepoDoctor v{__version__}")
 
 
+def enforce_threshold(
+    score: int,
+    min_score: Optional[int],
+) -> None:
+    """Enforce the minimum repository health score."""
+
+    if min_score is not None and score < min_score:
+        error_console.print(
+            f"Health score {score} is below the required "
+            f"minimum of {min_score}.",
+            style="red",
+            markup=False,
+        )
+
+        raise typer.Exit(code=2)
+
+
 @app.command()
 def scan(
     path: str = typer.Argument("."),
@@ -59,12 +77,20 @@ def scan(
         "-o",
         help="Save the report to a file.",
     ),
+    min_score: Optional[int] = typer.Option(
+        None,
+        "--min-score",
+        min=0,
+        max=100,
+        help="Minimum required repository health score.",
+    ),
 ) -> None:
     """Scan a Git repository for health issues."""
 
     try:
         repository = find_repository(path)
         results = run_checks(repository)
+        score = calculate_score(results)
 
         if output_format == OutputFormat.terminal:
             if output is not None:
@@ -73,24 +99,26 @@ def scan(
                 )
 
             render_terminal(repository, results, console)
-            return
 
-        if output_format == OutputFormat.json:
-            report = generate_json(repository, results)
         else:
-            report = generate_markdown(repository, results)
+            if output_format == OutputFormat.json:
+                report = generate_json(repository, results)
+            else:
+                report = generate_markdown(repository, results)
 
-        if output is not None:
-            with output.open("x", encoding="utf-8") as file:
-                file.write(report)
+            if output is not None:
+                with output.open("x", encoding="utf-8") as file:
+                    file.write(report)
 
-            console.print(
-                f"Report saved to: {output}",
-                style="green",
-                markup=False,
-            )
-        else:
-            typer.echo(report)
+                console.print(
+                    f"Report saved to: {output}",
+                    style="green",
+                    markup=False,
+                )
+            else:
+                typer.echo(report)
+
+        enforce_threshold(score, min_score)
 
     except (ValueError, OSError) as error:
         error_console.print(
