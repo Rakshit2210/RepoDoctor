@@ -1,0 +1,8 @@
+[weights]
+readme = 15
+license = 15
+tests = 30
+ci = 25
+documentation = 5
+contributing = 5
+gitignore = 5

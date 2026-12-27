@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from repodoctor.config import load_weights
+
 
 @dataclass(frozen=True)
 class CheckResult:
@@ -16,6 +18,8 @@ class CheckResult:
 
 def run_checks(repository: Path) -> list[CheckResult]:
     """Run all repository health checks."""
+
+    weights = load_weights(repository)
 
     files = {
         item.name.lower()
@@ -43,6 +47,7 @@ def run_checks(repository: Path) -> list[CheckResult]:
         }
         for file in directory.rglob("*")
     )
+
     workflows = repository / ".github" / "workflows"
 
     has_workflows = workflows.is_dir() and any(
@@ -55,23 +60,29 @@ def run_checks(repository: Path) -> list[CheckResult]:
         CheckResult(
             name="README",
             passed=bool(
-                files & {"readme.md", "readme.rst", "readme.txt", "readme"}
+                files & {
+                    "readme.md", "readme.rst",
+                    "readme.txt", "readme"
+                }
             ),
-            weight=20,
+            weight=weights["readme"],
             suggestion="Add a README explaining the project and its usage.",
         ),
         CheckResult(
             name="License",
             passed=bool(
-                files & {"license", "license.md", "license.txt", "copying"}
+                files & {
+                    "license", "license.md",
+                    "license.txt", "copying"
+                }
             ),
-            weight=20,
+            weight=weights["license"],
             suggestion="Add an appropriate open-source license.",
         ),
         CheckResult(
             name="Automated tests",
             passed=has_tests,
-            weight=20,
+            weight=weights["tests"],
             suggestion="Add automated tests to verify project functionality.",
         ),
         CheckResult(
@@ -84,27 +95,33 @@ def run_checks(repository: Path) -> list[CheckResult]:
                     ".travis.yml",
                 }
             ),
-            weight=15,
+            weight=weights["ci"],
             suggestion="Configure CI to automatically build and test the project.",
         ),
         CheckResult(
             name="Documentation",
-            passed=bool(directories & {"docs", "documentation"}),
-            weight=10,
+            passed=bool(
+                directories & {"docs", "documentation"}
+            ),
+            weight=weights["documentation"],
             suggestion="Add a docs directory with detailed documentation.",
         ),
         CheckResult(
             name="Contributing guidelines",
             passed=bool(
-                files & {"contributing.md", "contributing.rst", "contributing"}
+                files & {
+                    "contributing.md",
+                    "contributing.rst",
+                    "contributing"
+                }
             ),
-            weight=10,
+            weight=weights["contributing"],
             suggestion="Add CONTRIBUTING.md to guide new contributors.",
         ),
         CheckResult(
             name="Gitignore",
             passed=".gitignore" in files,
-            weight=5,
+            weight=weights["gitignore"],
             suggestion="Add a .gitignore file to exclude unnecessary files.",
         ),
     ]

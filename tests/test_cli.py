@@ -65,10 +65,8 @@ def test_json_export(tmp_path):
         [
             "scan",
             str(tmp_path),
-            "--format",
-            "json",
-            "--output",
-            str(output),
+            "--format", "json",
+            "--output", str(output),
         ],
     )
 
